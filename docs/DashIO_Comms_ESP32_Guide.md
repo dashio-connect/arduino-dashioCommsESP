@@ -1,6 +1,6 @@
 <h1 id="toc_0">Dash IoT Comms Guide (ESP32)</h1>
 
-**12 March 2024**
+**14 July 2026**
 
 This guide demonstrates how to make BLE, TCP and MQTT connections on an ESP32 IoT device using the Arduino IDE and the **DashIO** Adruino library. It also shows how to load user controls (widgets) into your mobile device to monitor and control an IoT device.
 
@@ -147,7 +147,7 @@ The next step is to show the Dial values from the messages on a control on the *
 
 <h3 id="toc_8">Adding Controls to Dash App</h3>
 
-In the **Dash** app, tap the <img src="https://dashio.io/wp-content/uploads/2021/07/iot_blue_44.png" width="20"> <strong>All Devices</strong> button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> <strong>Find New Device</strong> button. Then select the <strong>BLE Scan</strong> option to show a list of new IoT devices that are BLE enabled. Your IoT device should be shown in the list. Select your device and from the next menu select <strong>Create Device View</strong>. This will create an empty **Device View** for your new IoT deivce. You can now add controls to the Device View:
+In the **Dash** app, tap the <img src="https://dashio.io/wp-content/uploads/2026/07/iot_many_blue_44.png" width="20"> <strong>All Devices</strong> button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> <strong>Find New Device</strong> button. Then select the <strong>BLE Scan</strong> option to show a list of new IoT devices that are BLE enabled. Your IoT device should be shown in the list. Select your device and from the next menu select <strong>Create Device View</strong>. This will create an empty **Device View** for your new IoT deivce. You can now add controls to the Device View:
 
 Once you have discovered your IoT device in the **Dash** app and have a **Device View** available for editing, you can add controls to the **Device View**:
 
@@ -272,7 +272,7 @@ To include the Layout Configuration in your IoT device, simply follow these step
 
 <ul>
 <li><strong>Design your layout</strong> in the <strong>Dash</strong> app and include all controls and connections that you need in your layout.</li>
-<li><strong>Export the layout</strong>: Tap on the <strong>Device</strong> button, then tap the <strong>Export Layout</strong> button.</li>
+<li><strong>Export the layout</strong>: Tap on the <strong>Device</strong> button, then tap the <strong>Developer / Export Layout</strong> button.</li>
 <li><strong>Select the connections and provisioning setup</strong> that you want (see below for provisioning details) and tap the <strong>Email Config</strong> button and the Layout Configuration will be emailed to you. Alternatively, tap the <strong>View Config</strong> button and you can copy and paste the layout directly from the <strong>Dash</strong> app to share whatever way you like.</li>
 <li><strong>Copy and paste</strong> the C64 configuration text from the email into your Arduino code, assigning it to a pointer to store the text in program memory. Your C64 configuration text will be different to that shown below.</li>
 <li><strong>Add the pointer</strong> to the C64 configuration text (configC64Str) as a third attribute to the DashCommsESP object.</li>
@@ -378,9 +378,9 @@ You can now provision your TCP and Dash MQTT connections that you have setup in 
 
 This device's TCP connection is discoverable by the **Dash** app. You can also discover your IoT device using a third party Bonjour/Zeroconf discovery tool. The mDNS service will be "\_DashIO.\_tcp." and individual IoT devices on this service are identified by their mac address (<em>device_ID</em>).
 
-Run the **Dash** app and tap the <img src="https://dashio.io/wp-content/uploads/2021/07/iot_blue_44.png" width="20"> **All Devices** button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> **Find New Device** button. Then select the **TCP Discovery** option to show a list of new IoT devices that are mDNS enabled. Your device will be shown. Select your IoT device.
+Run the **Dash** app and tap the <img src="https://dashio.io/wp-content/uploads/2026/07/iot_many_blue_44.png" width="20"> **All Devices** button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> **Find New Device** button. Then select the **TCP Discovery** option to show a list of new IoT devices that are mDNS enabled. Your device will be shown. Select your IoT device.
 
-Run the **Dash** app once more. Tap the <img src="https://dashio.io/wp-content/uploads/2021/07/iot_blue_44.png" width="20"> **All Devices** button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> **Find New Devices** button. Then select the **My Devices On Dash** option to show a list of new IoT devices that have announced themselves to the **dash** server. Your device will be shown. Select your IoT device to add the MQTT connection.
+Run the **Dash** app once more. Tap the <img src="https://dashio.io/wp-content/uploads/2026/07/iot_many_blue_44.png" width="20"> **All Devices** button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> **Find New Devices** button. Then select the **My Devices On Dash** option to show a list of new IoT devices that have announced themselves to the **dash** server. Your device will be shown. Select your IoT device to add the MQTT connection.
 
 <h2 id="toc_13">Dash MQTT Features</h2>
 
