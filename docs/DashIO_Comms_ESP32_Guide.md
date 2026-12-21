@@ -90,7 +90,7 @@ TCP and Dash MQTT connections won't be available as we haven't setup their crede
 - Set the **Core Debug Level** in the IDE to "Info" so you can see what is happening.
 - More capable ESP32 microcontrollers (e.g. ESP32-S3) can manage more connections as there is less conflicts of resources which can lead to crashes.
 - If you have been usimg the ESP32 for another project, it is advisable to set "Erase ALL Flash Before Sketch Upload" to "Enabled" in the IDE for your first upload, then you can set it back to "Disabled" afterwards. This can avoid spurious data in the NV data storage from potentially causing issues.
-- Running BLE and WiFi together takes a lot of code space: on an original ESP32 the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
+- Running BLE and WiFi together takes a lot of code space: on an original ESP32, C3 or C6 the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
 
 
 <h3 id="toc_7">Controls on the Dash IoT App</h3>
