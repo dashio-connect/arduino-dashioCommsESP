@@ -48,8 +48,8 @@ DashCommsESP::DashCommsESP() {
     dashDevice->name = "";
 }
 
-DashCommsESP::DashCommsESP(const char *type, const char *name) {
-    DashCommsESP(type, name, NULL, 0);
+// Delegates to the four-argument constructor (a plain call in the body would only build a temporary)
+DashCommsESP::DashCommsESP(const char *type, const char *name) : DashCommsESP(type, name, NULL, 0) {
 }
 
 DashCommsESP::DashCommsESP(const char *type, const char *name, const char *configC64Str, unsigned int cfgRevision) {
@@ -585,7 +585,7 @@ void DashCommsESP::stopBLE() {
 void DashCommsESP::startWiFi(bool allowRestart) {
     if ((wifi != nullptr) && (!isWiFiRunning || allowRestart)) {
         if (strlen(provisioning->wifiSSID) > 0) {
-            ESP_LOGI(DTAG, "Starting WiFI: %s %s\n", provisioning->wifiSSID, provisioning->wifiPassword);
+            ESP_LOGI(DTAG, "Starting WiFi: %s", provisioning->wifiSSID); // never the password
             isWiFiRunning = true;
             wifi->begin(provisioning->wifiSSID, provisioning->wifiPassword);
         } else {
