@@ -29,6 +29,12 @@ The **Dash** app is free and available for both Apple and Android devices. Use i
 
 ## Release Notes
 
-### 1.1.0 (11 February 2025)
+### 1.1.0 (unreleased)
 
-- Initial release
+Requires **DashioESP** 1.5.0 and **Dashio** 1.3.0 or later.
+
+- Initial release: an ESP32 as a Dash comms module, handling the BLE, TCP and MQTT connections. Either the sketch on the ESP32 has its own layout and controls (see the DashioCommsKnobDial example), or another board, the master, drives it over a serial connection and sends it the layout.
+- The device's layout is identified by its hash (from Dashio 1.3.0), so the Dash app and the **dash** server see a changed layout without the revision being raised, including a new layout sent by the master.
+- Passwords are never printed or logged: provisioning and message printing show \*\*\*\* (from DashioESP 1.5.0), and starting WiFi logs the network name only.
+- The guide explains the partition scheme: on an original ESP32 or C6 the example needs a scheme with more room for the app, for example Minimal SPIFFS.
+- Not yet for the ESP32-C3: the library uses *Serial2* for the master's serial connection, and the C3 has no *Serial2*, so it doesn't build.

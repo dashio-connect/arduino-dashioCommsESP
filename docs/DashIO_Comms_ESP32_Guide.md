@@ -32,8 +32,8 @@ If you haven't yet installed the ESP32 Arduino IDE support from espressif, pleas
 
 You will need to add the **DashioCommsESP** library into your project. It is included in the Arduino IDE Library manager. Search the library manager for the library titled "DashioCommsESP" and install. The Arduino IDE may also ask you to install the following libraries (dependencies). Please make sure they are all installed from the Arduino IDE Library Manager.
 
-- **DashioESP** is the core ESP32 library used for ESP32 connections.
-- **Dashio** is the core messageing library used to manage messages.
+- **DashioESP** (1.5.0 or later) is the core ESP32 library used for ESP32 connections.
+- **Dashio** (1.3.0 or later) is the core messaging library used to manage messages.
 - **NimBLE-Arduino** by h2zero is required for BLE messaging.
 - **MQTT** by Joël Gähwiler is required for MQTT messaging.
 - **Preferences** by Volodymyr Shymanskyy is used for storing WiFi and login credentials etc.
@@ -90,7 +90,7 @@ TCP and Dash MQTT connections won't be available as we haven't setup their crede
 - Set the **Core Debug Level** in the IDE to "Info" so you can see what is happening.
 - More capable ESP32 microcontrollers (e.g. ESP32-S3) can manage more connections as there is less conflicts of resources which can lead to crashes.
 - If you have been usimg the ESP32 for another project, it is advisable to set "Erase ALL Flash Before Sketch Upload" to "Enabled" in the IDE for your first upload, then you can set it back to "Disabled" afterwards. This can avoid spurious data in the NV data storage from potentially causing issues.
-- Running BLE and WiFi together takes a lot of code space: on an original ESP32, C3 or C6 the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
+- Running BLE and WiFi together takes a lot of code space: on an original ESP32 or C6 (the C3 isn't supported yet) the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
 
 
 <h3 id="toc_7">Controls on the Dash IoT App</h3>
