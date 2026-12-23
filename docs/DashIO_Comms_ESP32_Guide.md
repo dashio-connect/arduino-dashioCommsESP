@@ -276,7 +276,7 @@ To include the Layout Configuration in your IoT device, simply follow these step
 <li><strong>Select the connections and provisioning setup</strong> that you want (see below for provisioning details) and tap the <strong>Email Config</strong> button and the Layout Configuration will be emailed to you. Alternatively, tap the <strong>View Config</strong> button and you can copy and paste the layout directly from the <strong>Dash</strong> app to share whatever way you like.</li>
 <li><strong>Copy and paste</strong> the C64 configuration text from the email into your Arduino code, assigning it to a pointer to store the text in program memory. Your C64 configuration text will be different to that shown below.</li>
 <li><strong>Add the pointer</strong> to the C64 configuration text (configC64Str) as a third attribute to the DashCommsESP object.</li>
-<li><strong>Add the Layout Config Revision</strong> integer (CONFIG_REV) as a fourth attribute to the DashDevice object.</li>
+<li><strong>Add the Layout Config Revision</strong> integer (CONFIG_REV) as a fourth attribute to the DashCommsESP object. The device tells the <strong>Dash</strong> app a short code made from the layout, so the app sees a changed layout by itself and you no longer need to raise CONFIG_REV when you change the layout.</li>
 </ul>
 
 ```
