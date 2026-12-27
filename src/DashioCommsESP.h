@@ -141,7 +141,22 @@ public:
     static void setBLEtimeout(uint16_t timeout);
     static void setLEDsTurnoff(uint16_t timeout);
     void setBoardType(CommsBoardType boardType);
-    void setBLEpassKey(uint32_t passKey);
+    void setBLEpassKey(uint32_t passKey); // Ignored: BLE session security is always on, and replaces the passkey
+    // S2: BLE and TCP use a key for this device from the Dash server instead of the built-in one, so
+    // only Dash apps on the owner's account (or one shared with it) can connect. Needs Dash MQTT (init()'s dashMQTT),
+    // and stays at S1 until the server has confirmed the device's key. Call before begin(). Inline: S2's code is
+    // linked only into a sketch that calls it
+    void enableS2() {
+        s2Security = []() {
+            if (tcp_con != nullptr) {
+                tcp_con->setSecurity(DASH_SEC_ENCRYPT_AND_KEY);
+            }
+            if (ble_con != nullptr) {
+                ble_con->setSecurity(DASH_SEC_ENCRYPT_AND_KEY);
+            }
+        };
+        s2Security(); // After init(); before it, init() calls it
+    }
     void begin();
     void run();
 
@@ -151,6 +166,7 @@ public:
 
 private:
     static bool initDone;
+    static void (*s2Security)(); // Set by enableS2()
 
     uint16_t mqttPORT;
 

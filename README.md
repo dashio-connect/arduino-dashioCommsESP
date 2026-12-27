@@ -21,7 +21,7 @@ For all documentation and software guides: <a href="https://dashio.io/documents"
 
 ## Dash IoT Application
 
-The **Dash** app is free and available for both Apple and Android devices. Use it to create beautiful and powerful user interfaces to you IoT devices.
+The **Dash** app is free and available for both Apple and Android devices. Use it to create beautiful and powerful user interfaces to your IoT devices.
 
 <img src="https://dashio.io/wp-content/uploads/2020/11/IMG_4154.jpeg" width="200" />
 
@@ -36,5 +36,6 @@ Requires **DashioESP** 1.5.0 and **Dashio** 1.3.0 or later.
 - Initial release: an ESP32 as a Dash comms module, handling the BLE, TCP and MQTT connections. Either the sketch on the ESP32 has its own layout and controls (see the DashioCommsKnobDial example), or another board, the master, drives it over a serial connection and sends it the layout.
 - The device's layout is identified by its hash (from Dashio 1.3.0), so the Dash app and the **dash** server see a changed layout without the revision being raised, including a new layout sent by the master.
 - Passwords are never printed or logged: provisioning and message printing show \*\*\*\* (from DashioESP 1.5.0), and starting WiFi logs the network name only.
-- The guide explains the partition scheme: on an original ESP32 or C6 the example needs a scheme with more room for the app, for example Minimal SPIFFS.
+- The guide explains the partition scheme: on every ESP32 (original, S3 or C6) the example needs a scheme with more room for the app, for example Minimal SPIFFS.
+- Security is always on (from DashioESP 1.5.0): BLE and TCP session security (S1), the WiFi and **dash** passwords kept encrypted, and, with a **dash** MQTT connection, a device certificate for the **dash** server login, with the server's certificate checked. *dashCommsESP.enableS2()* turns on S2: BLE and TCP use a key for the device from the **dash** server, so only Dash apps on the owner's account can connect. With session security on, *setBLEpassKey()* does nothing.
 - Not yet for the ESP32-C3: the library uses *Serial2* for the master's serial connection, and the C3 has no *Serial2*, so it doesn't build.

@@ -16,6 +16,7 @@ DashBLE *DashCommsESP::ble_con = nullptr;
 void (*DashCommsESP::processIncomingMessage)(MessageData *messageData) = nullptr;
 
 bool DashCommsESP::initDone = false;
+void (*DashCommsESP::s2Security)() = nullptr;
 
 uint8_t DashCommsESP::uiStartupSequenceCounter = 0;
 
@@ -159,6 +160,7 @@ DashDevice * DashCommsESP::init(uint8_t numBLE, uint8_t numTCP, bool dashMQTT, v
         xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", 4096, this, 1, NULL, 1);
         
         provisioning = new DashProvision(dashDevice);
+        provisioning->enableEncryption(); // Always (decision 89), before load(): passwords kept encrypted in flash
         provisioning->load(onProvisionCallback);
         
         if ((numTCP > 0) or dashMQTT) {
@@ -167,17 +169,27 @@ DashDevice * DashCommsESP::init(uint8_t numBLE, uint8_t numTCP, bool dashMQTT, v
             if (numTCP > 0) {
                 tcp_con = new DashTCP(dashDevice, true, provisioning->tcpPort, numTCP);
                 tcp_con->setCallback(&interceptIncomingMessage);
+                tcp_con->setSecurity(DASH_SEC_ENCRYPT_ONLY); // Always (decision 89): S1, or S2 with enableS2()
             }
             if (dashMQTT) {
                 mqtt_con = new DashMQTT(dashDevice, false, true);
                 mqtt_con->esp32_mqtt_blocking = false;
                 mqtt_con->setCallback(&interceptIncomingMessage);
+                // Always (decision 89): the device's own certificate, the server checked and the clock set from it.
+                // After load(), so a new Dash login from the app starts again, and the password is erased once the
+                // certificate works
+                mqtt_con->enableCertificates(*provisioning);
             }
         }
         
         if (numBLE > 0) {
             ble_con = new DashBLE(dashDevice, true, numBLE);
             ble_con->setCallback(&interceptIncomingMessage);
+            ble_con->setSecurity(DASH_SEC_ENCRYPT_ONLY); // Always (decision 89): S1, or S2 with enableS2(). No passkey
+        }
+
+        if (s2Security != nullptr) { // enableS2() was called before init()
+            s2Security();
         }
     }
 

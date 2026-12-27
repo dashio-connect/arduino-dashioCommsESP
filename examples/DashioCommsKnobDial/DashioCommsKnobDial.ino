@@ -1,4 +1,4 @@
-// Original ESP32, C3 and C6: too big for the default partition scheme. Choose one with more room for the app in Tools > Partition Scheme, for example Minimal SPIFFS. See "Partition Scheme" in the guide.
+// Every ESP32 (original, S3, C6): too big for the default partition scheme. Choose one with more room for the app in Tools > Partition Scheme, for example Minimal SPIFFS. See "Basics" in the guide.
 
 #include <DashioCommsESP.h>
 

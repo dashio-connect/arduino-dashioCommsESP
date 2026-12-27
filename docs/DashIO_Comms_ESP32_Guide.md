@@ -2,11 +2,11 @@
 
 **14 July 2026**
 
-This guide demonstrates how to make BLE, TCP and MQTT connections on an ESP32 IoT device using the Arduino IDE and the **DashIO** Adruino library. It also shows how to load user controls (widgets) into your mobile device to monitor and control an IoT device.
+This guide demonstrates how to make BLE, TCP and MQTT connections on an ESP32 IoT device using the Arduino IDE and the **DashIO** Arduino library. It also shows how to load user controls (widgets) into your mobile device to monitor and control an IoT device.
 
-This guide is based on the **DashioCommsESP** library, which is a wrapper for the **DashioESP** library. It simplifies setting up connections and provisioning for ESP32 develoment.
+This guide is based on the **DashioCommsESP** library, which is a wrapper for the **DashioESP** library. It simplifies setting up connections and provisioning for ESP32 development.
 
-This library is best to use were you need multiple connection types are required to be used (e.g. BLE and MQTT) because it simplifies the setup.
+This library is best to use where you need multiple connection types (e.g. BLE and MQTT), because it simplifies the setup.
 
 <h2 id="toc_1">Getting Started</h2>
 
@@ -74,11 +74,11 @@ Notice that ```dashCommsESP.init``` returns a pointer to a DashDevice object. We
 
 In the ```setup()``` function we also start the connections with ```dashCommsESP.begin();```.
 
-The impoertant final step it to run the dashDevice in the ```loop()``` function by calling ```dashCommsESP.run();```
+The important final step is to run the dashDevice in the ```loop()``` function by calling ```dashCommsESP.run();```
 
 This device is discoverable by the **Dash** app.
 
-You can also discover your IoT device using a third party BLE scanner (e.g. "BlueCap" or "nRF Connect") The BLE advertised name of your IoT device will be a concatentation of "DashIO_" and the <em>device_type</em>.
+You can also discover your IoT device using a third party BLE scanner (e.g. "BlueCap" or "nRF Connect") The BLE advertised name of your IoT device will be a concatenation of "DashIO_" and the <em>device_type</em>.
 
 Setup the Arduino IDE serial monitor to 115200 baud and run the above code. Then run the **Dash** app on your mobile device and you will see connection "WHO" messages on the Arduino serial monitor as the Dash app detects and communicates with your IoT device via the BLE connection.
 
@@ -86,11 +86,11 @@ TCP and Dash MQTT connections won't be available as we haven't setup their crede
 
 <img src="https://dashio.io/wp-content/uploads/2022/09/attention_44_yellow.png" width="20"> <strong>Troubleshooting:</strong>
 
-- Occasionally, the <strong>Dash</strong> app is unable to discover a BLE connection to the IoT device. If this occurs, try deleting the the IoT device from the Bluetooth Settings of your phone or tablet.
+- Occasionally, the <strong>Dash</strong> app is unable to discover a BLE connection to the IoT device. If this occurs, try deleting the IoT device from the Bluetooth Settings of your phone or tablet.
 - Set the **Core Debug Level** in the IDE to "Info" so you can see what is happening.
 - More capable ESP32 microcontrollers (e.g. ESP32-S3) can manage more connections as there is less conflicts of resources which can lead to crashes.
-- If you have been usimg the ESP32 for another project, it is advisable to set "Erase ALL Flash Before Sketch Upload" to "Enabled" in the IDE for your first upload, then you can set it back to "Disabled" afterwards. This can avoid spurious data in the NV data storage from potentially causing issues.
-- Running BLE and WiFi together takes a lot of code space: on an original ESP32 or C6 (the C3 isn't supported yet) the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
+- If you have been using the ESP32 for another project, it is advisable to set "Erase ALL Flash Before Sketch Upload" to "Enabled" in the IDE for your first upload, then you can set it back to "Disabled" afterwards. This can avoid spurious data in the NV data storage from potentially causing issues.
+- Running BLE and WiFi together, with the security features (see <a href="#toc_security">Security</a>), takes a lot of code space: on every ESP32 (original, S3 or C6; the C3 isn't supported yet) the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
 
 
 <h3 id="toc_7">Controls on the Dash IoT App</h3>
@@ -254,13 +254,7 @@ void loop() {
 }
 ```
 
-If you would like to use a secure (encrypted and bonded) BLE connection, simply add a 6 digit numeric passkey (greater than 0) before ```dashCommsESP.begin();``` with the following function:
-
-```
-dashCommsESP.setBLEpassKey(654321);
-```
-
-The mobile device will then require you to enter the passkey when it first connects with BLE to the IoT device. Secure BLE connections on the ESP32 require significant resources and may not run simultaniously with other connections. For combining connections (e.g. BLE and MQTT), you should ideally include a push button on your IoT device to enable the user to enable the BLE connection and the passkey should then be displayed on the IoT device for the user to enter on their mobile device.
+BLE connections are always secure: the **Dash** app and the IoT device agree a key for each connection and encrypt every message (see <a href="#toc_security">Security</a>). So no passkey is needed, and ```setBLEpassKey()``` does nothing.
 
 <h2 id="toc_10">Layout Configuration</h2>
 
@@ -354,7 +348,7 @@ void loop() {
 }
 ```
 
-Make sure you download the new layout drom your IoT device into your **Dash** app. In the **Dash** app, tap the <img src="https://dashio.io/wp-content/uploads/2021/07/iot_blue_44.png" width="20"> **Device** button for your IoT device. The **Device** menu will be shown. Then tap the **Get Layout** button in the footer of the menu to download the new layout and provisioning setup.
+Make sure you download the new layout from your IoT device into your **Dash** app. In the **Dash** app, tap the <img src="https://dashio.io/wp-content/uploads/2021/07/iot_blue_44.png" width="20"> **Device** button for your IoT device. The **Device** menu will be shown. Then tap the **Get Layout** button in the footer of the menu to download the new layout and provisioning setup.
 
 <h2 id="toc_11">Provisioning (Commissioning)</h2>
 
@@ -364,7 +358,7 @@ The provisioning features of the DashCommsESP library manages and stores the fol
 
 - Device Name
 - WiFi SSID
-- WiFI Password
+- WiFi Password
 - Dash MQTT broker User Name
 - Dash MQTT broker Password
 
@@ -382,20 +376,40 @@ Run the **Dash** app and tap the <img src="https://dashio.io/wp-content/uploads/
 
 Run the **Dash** app once more. Tap the <img src="https://dashio.io/wp-content/uploads/2026/07/iot_many_blue_44.png" width="20"> **All Devices** button, followed by the <img src="https://dashio.io/wp-content/uploads/2021/07/magnifying_glass_44_blue.png" width="20"> **Find New Devices** button. Then select the **My Devices On Dash** option to show a list of new IoT devices that have announced themselves to the **dash** server. Your device will be shown. Select your IoT device to add the MQTT connection.
 
+<h3 id="toc_security">Security</h3>
+
+<p>The security features of the <strong>DashioESP</strong> library underneath (1.5.0 or later) are always on in <strong>DashioCommsESP</strong>, with nothing to add to your sketch:</p>
+
+- **BLE and TCP session security (S1):** the **Dash** app and the IoT device agree a key for each connection, and every message after that is encrypted, both ways. Until then, the IoT device answers only the WHO message. The **Dash** app needs session security, so update it if it can't connect.
+- **Encrypted passwords:** the WiFi and **dash** passwords from provisioning are kept encrypted in flash.
+- **Device certificates:** when the IoT device has a **dash** MQTT connection, it logs in with its **dash** account username and password the first time, then asks the **dash** server for a certificate of its own and logs in with that. Once the certificate has worked, the password is erased from the IoT device. The certificate lasts 5 years and renews by itself. The **dash** server's certificate is always checked, and the IoT device's clock is set from the server. A new **dash** login from the **Dash** app (provisioning) starts this again.
+
+<p>Because BLE session security replaces the passkey, <code>setBLEpassKey()</code> does nothing.</p>
+
+<p>For more security, turn on S2 before <code>dashCommsESP.begin()</code>:</p>
+
+```
+dashCommsESP.enableS2();
+```
+
+<p>With S2, BLE and TCP use a key for this IoT device from the <strong>dash</strong> server instead of the built-in one, so only <strong>Dash</strong> apps logged in to the owner's account (or one shared with it) can connect. S2 needs a <strong>dash</strong> MQTT connection (the third parameter of <code>init()</code> set to true). Until the <strong>dash</strong> server has confirmed the IoT device's key, BLE and TCP stay at S1.</p>
+
+<p>The security features take about 60 KB of code space, so on every ESP32, the S3 included, choose <strong>Minimal SPIFFS</strong> in <strong>Tools &gt; Partition Scheme</strong> (see <a href="#toc_6">Basics</a>).</p>
+
 <h2 id="toc_13">Dash MQTT Features</h2>
 
-The **dash** server have various features thay are available through the MQTT connection to give your IoT devices important capabilities.
+The **dash** server has various features that are available through the MQTT connection to give your IoT devices important capabilities.
 
 <h3 id="toc_14">Alarms</h3>
 
-For MQTT connections operating through the **dash** MQTT broker, a service is available for sending alarms (push notifications) to your mobile device. These are handy for sending messages or alarms to the user when they are not currently using the **Dash** app. To send an alarm, simply call the ```sendAlarm``` method with any an alard identifier, alarm title and alarm message to be displayed as a notification on the phone or tablet, for example:
+For MQTT connections operating through the **dash** MQTT broker, a service is available for sending alarms (push notifications) to your mobile device. These are handy for sending messages or alarms to the user when they are not currently using the **Dash** app. To send an alarm, simply call the ```sendAlarm``` method with an alarm identifier, alarm title and alarm message to be displayed as a notification on the phone or tablet, for example:
 
 ```
 dashCommsESP.sendAlarm("AL1", "Alarm Title", "Alarm Message");
 ```
 The alarm identifier (e.g. "AL1"above) allows the **Dash** app to setup a specific notification sound for all alarms with the same alarm identifier.
 
-You can also instruct dashCommsESP to send an alarm every time the ESP32 reboots. This is very useful for debugging the long term stability of you code. To enable or disable the reboot alarm, call the folowing function:
+You can also instruct dashCommsESP to send an alarm every time the ESP32 reboots. This is very useful for debugging the long term stability of your code. To enable or disable the reboot alarm, call the following function:
 
 ```
 dashCommsESP.enableRebootAlarm(true);
@@ -405,7 +419,7 @@ Note that the reboot alarm will not operate if the ESP32 is waking from sleep mo
 
 <h3 id="toc_15">Data Storage Setup</h3>
 
-The **dash** server stored data for controls such as **TimeGraphs**, **EventLogs** and **Maps**. Although these data store can be setup on eth **Dash** app, it is preferable for the IoT device to let the **dash** server know what data store it required. This is done with the ```addDashStore(controlType, controlID)``` function call with the *controlType* and *controlID* as attributes. The following sets up the **dash** store for a TimeGraph control:
+The **dash** server stores data for controls such as **TimeGraphs**, **EventLogs** and **Maps**. Although these data stores can be set up in the **Dash** app, it is preferable for the IoT device to let the **dash** server know what data store it requires. This is done with the ```addDashStore(controlType, controlID)``` function call with the *controlType* and *controlID* as attributes. The following sets up the **dash** store for a TimeGraph control:
 
 ```
 dashCommsESP.addDashStore(timeGraph, "T01");
@@ -415,7 +429,7 @@ Please note that ```addDashStore``` must be called before ```dashCommsESP.begin(
 
 <h3 id="toc_16">Hardware Configuration</h3>
 
-The **DashCommsESP** class can be configured to interact with various GPIO of the ESP32. The configuration data in stored in the class **DashCommsConfig** and is accessed via ```dashCommsESP.config``` as sdescribed in the following sections.
+The **DashCommsESP** class can be configured to interact with various GPIO of the ESP32. The configuration data is stored in the class **DashCommsConfig** and is accessed via ```dashCommsESP.config``` as described in the following sections.
 
 <h4 id="toc_17">Connection Status LEDs</h4>
 
