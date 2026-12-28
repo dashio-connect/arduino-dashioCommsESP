@@ -160,6 +160,7 @@ DashDevice * DashCommsESP::init(uint8_t numBLE, uint8_t numTCP, bool dashMQTT, v
         xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", 4096, this, 1, NULL, 1);
         
         provisioning = new DashProvision(dashDevice);
+        dashSetS2Hint("enableS2() before begin()"); // The S2 hint names Comms' call, not ble_con/tcp_con (F35)
         provisioning->enableEncryption(); // Always (decision 89), before load(): passwords kept encrypted in flash
         provisioning->load(onProvisionCallback);
         

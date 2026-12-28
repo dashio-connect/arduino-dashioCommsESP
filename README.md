@@ -38,4 +38,6 @@ Requires **DashioESP** 1.5.0 and **Dashio** 1.3.0 or later.
 - Passwords are never printed or logged: provisioning and message printing show \*\*\*\* (from DashioESP 1.5.0), and starting WiFi logs the network name only.
 - The guide explains the partition scheme: on every ESP32 (original, S3 or C6) the example needs a scheme with more room for the app, for example Minimal SPIFFS.
 - Security is always on (from DashioESP 1.5.0): BLE and TCP session security (S1), the WiFi and **dash** passwords kept encrypted, and, with a **dash** MQTT connection, a device certificate for the **dash** server login, with the server's certificate checked. *dashCommsESP.enableS2()* turns on S2: BLE and TCP use a key for the device from the **dash** server, so only Dash apps on the owner's account can connect. With session security on, *setBLEpassKey()* does nothing.
+- At S1 the warning recommending S2 names *enableS2()*, Comms' own call.
+
 - Not yet for the ESP32-C3: the library uses *Serial2* for the master's serial connection, and the C3 has no *Serial2*, so it doesn't build.
