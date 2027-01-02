@@ -40,5 +40,6 @@ Requires **DashioESP** 1.5.0 and **Dashio** 1.3.0 or later.
 - Security is always on (from DashioESP 1.5.0): BLE and TCP session security (S1), the WiFi and **dash** passwords kept encrypted, and, with a **dash** MQTT connection, a device certificate for the **dash** server login, with the server's certificate checked. *dashCommsESP.enableS2()* turns on S2: BLE and TCP use a key for the device from the **dash** server, so only Dash apps on the owner's account can connect. With session security on, *setBLEpassKey()* does nothing.
 - At S1 the warning recommending S2 names *enableS2()*, Comms' own call.
 - The task for the BLE button, the LEDs and their timeouts starts only when something needs it (a BLE button or LED pin, a BLE or LED timeout, or serial mode), so a sketch without them keeps about 4.7 KB more internal RAM: on an ESP32 without PSRAM that RAM is needed for the TLS connection to the **dash** server.
+- The guide explains internal RAM: with PSRAM, turn it on and call *dashUsePSRAM()* (DashioESP 1.5.0) first in *setup()*, as the example now does; without PSRAM, use BLE with one of TCP or Dash MQTT, not all three.
 
 - Not yet for the ESP32-C3: the library uses *Serial2* for the master's serial connection, and the C3 has no *Serial2*, so it doesn't build.

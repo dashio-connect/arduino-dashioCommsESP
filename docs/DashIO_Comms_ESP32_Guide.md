@@ -91,6 +91,7 @@ TCP and Dash MQTT connections won't be available as we haven't setup their crede
 - More capable ESP32 microcontrollers (e.g. ESP32-S3) can manage more connections as there is less conflicts of resources which can lead to crashes.
 - If you have been using the ESP32 for another project, it is advisable to set "Erase ALL Flash Before Sketch Upload" to "Enabled" in the IDE for your first upload, then you can set it back to "Disabled" afterwards. This can avoid spurious data in the NV data storage from potentially causing issues.
 - Running BLE and WiFi together, with the security features (see <a href="#toc_security">Security</a>), takes a lot of code space: on every ESP32 (original, S3 or C6; the C3 isn't supported yet) the examples are too big for the default partition scheme ("Sketch too big"). Choose one with more room for the app in **Tools > Partition Scheme**, for example **Minimal SPIFFS**, which keeps over-the-air updates.
+- BLE, WiFi and the TLS connection to the **dash** server share the ESP32's internal RAM, and with security always on it's tight. If your board has PSRAM, turn it on in **Tools > PSRAM** (ESP32-S3: **QSPI PSRAM** or **OPI PSRAM**, depending on the module; original ESP32: **Enabled**) and call ```dashUsePSRAM()``` first in ```setup()```, as the example does. Without PSRAM, use BLE with one other connection, TCP or Dash MQTT, not all three: for example ```dashCommsESP.init(3, 0, true)``` for BLE and Dash MQTT. If the MQTT connection keeps failing with ```E = -3```, this is why (see <a href="#toc_security">Security</a>).
 
 
 <h3 id="toc_7">Controls on the Dash IoT App</h3>
@@ -395,6 +396,8 @@ dashCommsESP.enableS2();
 <p>With S2, BLE and TCP use a key for this IoT device from the <strong>dash</strong> server instead of the built-in one, so only <strong>Dash</strong> apps logged in to the owner's account (or one shared with it) can connect. S2 needs a <strong>dash</strong> MQTT connection (the third parameter of <code>init()</code> set to true). Until the <strong>dash</strong> server has confirmed the IoT device's key, BLE and TCP stay at S1.</p>
 
 <p>The security features take about 60 KB of code space, so on every ESP32, the S3 included, choose <strong>Minimal SPIFFS</strong> in <strong>Tools &gt; Partition Scheme</strong> (see <a href="#toc_6">Basics</a>).</p>
+
+<p>They also need internal RAM: the TLS login to the <strong>dash</strong> server takes about 40 KB while it connects, and BLE about 75 KB all the time. On a board with PSRAM, turn it on in <strong>Tools &gt; PSRAM</strong> and call <code>dashUsePSRAM()</code> first in <code>setup()</code>: TLS and the larger buffers then go to PSRAM (on an ESP32-S3 with BLE, TCP and MQTT, the lowest free internal RAM at the login goes from about 35 KB to 88 KB). On a board without PSRAM (the ESP32-C6, original ESP32 boards with a WROOM module, ESP32-S3 modules without it), use BLE with one of TCP or Dash MQTT: with all three, an ESP32-S3 runs out at the login and MQTT fails with <code>E = -3</code> (<code>SSL - Memory allocation failed</code> with <strong>Core Debug Level</strong> "Info"). Keep BLE: the <strong>Dash</strong> app provisions the WiFi and <strong>dash</strong> logins over it. See <em>PSRAM and Internal RAM</em> in the DashioESP ESP32 guide.</p>
 
 <h2 id="toc_13">Dash MQTT Features</h2>
 

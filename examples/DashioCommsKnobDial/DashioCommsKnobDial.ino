@@ -45,6 +45,7 @@ void processIncomingMessage(MessageData * messageData) {
 }
 
 void setup() {
+    dashUsePSRAM(); // First: with PSRAM on (Tools > PSRAM), TLS and larger buffers go there. Does nothing without it
     Serial.begin(115200);
     
     dashDevice = dashCommsESP.init(3, 2, true, &processIncomingMessage);
