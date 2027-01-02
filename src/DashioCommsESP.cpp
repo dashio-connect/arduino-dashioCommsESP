@@ -158,7 +158,7 @@ DashDevice * DashCommsESP::init(uint8_t numBLE, uint8_t numTCP, bool dashMQTT, v
         }
         
         // The task for the BLE button, LEDs, timeouts and the serial REBOOT message, only when something needs it:
-        // its stack is 4 KB of internal RAM, which a board without PSRAM needs for TLS (F37)
+        // its stack (UI_TASK_STACK_SIZE) is internal RAM, which a board without PSRAM needs for TLS (F37)
         if (uiTaskNeeded()) {
             startUItask();
         }
@@ -561,33 +561,33 @@ bool DashCommsESP::uiTaskNeeded() {
 
 void DashCommsESP::startUItask() {
     if (uiTaskHandle == nullptr) {
-        xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", 4096, nullptr, 1, &uiTaskHandle, 1);
+        xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", UI_TASK_STACK_SIZE, nullptr, 1, &uiTaskHandle, 1);
     }
 }
 
 void DashCommsESP::setBLEtimeout(uint16_t timeout) {
     bleButtonTimeoutS = timeout;
-    if ((timeout > 0) && initDone) { // Before init(), init() starts the task
-        startUItask();
-    }
     if (timeout > 0) {
         bleCountdown = timeout;
         if (bleCountdown < MIN_BLE_TIMEOUT) {
             bleCountdown = MIN_BLE_TIMEOUT;
         }
         bleCountdown *= 2;
+        if (initDone) { // Before init(), init() starts the task
+            startUItask();
+        }
     } else {
         bleCountdown = 0;
     }
 }
 
 void DashCommsESP::setLEDsTurnoff(uint16_t timeout) {
-    if ((timeout > 0) && initDone) { // Before init(), init() starts the task
-        startUItask();
-    }
     ledsEnabled = true;
     ledsOffTimeoutS = timeout;
     ledsOffCountdown = ledsOffTimeoutS * 2;
+    if ((timeout > 0) && initDone) { // Before init(), init() starts the task
+        startUItask();
+    }
 }
 
 void DashCommsESP::setBLEpassKey(uint32_t passKey) {

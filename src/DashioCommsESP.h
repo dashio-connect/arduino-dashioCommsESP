@@ -44,6 +44,7 @@ struct DashCommsConfig {
 
 // Defines
 #define MIN_BLE_TIMEOUT 20
+#define UI_TASK_STACK_SIZE 4096 // Bytes of internal RAM; the task starts only when needed (F37)
 #define MAX_WORD 64
 #define MAX_BUFFER_SIZE 10000
 
