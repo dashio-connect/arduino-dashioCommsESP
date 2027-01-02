@@ -214,4 +214,7 @@ private:
 
     static void updateLED(gpio_num_t pin, uint8_t state);
     static void userInterfaceTask(void *parameters);
+    static TaskHandle_t uiTaskHandle;
+    static bool uiTaskNeeded();
+    static void startUItask();
 };

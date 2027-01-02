@@ -27,6 +27,7 @@ bool DashCommsESP::bleSwEnabled = false;
 
 bool DashCommsESP::ledsEnabled = true;
 uint16_t DashCommsESP::ledsOffTimeoutS = 0;
+TaskHandle_t DashCommsESP::uiTaskHandle = nullptr;
 uint16_t DashCommsESP::ledsOffCountdown = 0;
 
 bool DashCommsESP::isWiFiRunning = false;
@@ -156,8 +157,11 @@ DashDevice * DashCommsESP::init(uint8_t numBLE, uint8_t numTCP, bool dashMQTT, v
             configC64 = new char[MAX_BUFFER_SIZE];
         }
         
-        // Setup task scheduler for LEDs etc.
-        xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", 4096, this, 1, NULL, 1);
+        // The task for the BLE button, LEDs, timeouts and the serial REBOOT message, only when something needs it:
+        // its stack is 4 KB of internal RAM, which a board without PSRAM needs for TLS (F37)
+        if (uiTaskNeeded()) {
+            startUItask();
+        }
         
         provisioning = new DashProvision(dashDevice);
         dashSetS2Hint("enableS2() before begin()"); // The S2 hint names Comms' call, not ble_con/tcp_con (F35)
@@ -548,8 +552,24 @@ void DashCommsESP::userInterfaceTask(void *parameters) {
     }
 }
 
+bool DashCommsESP::uiTaskNeeded() {
+    return (moduleMode == MODULE_MODE_DASH_SERIAL) || (config.bleButtonPin != GPIO_NUM_NC) ||
+           (config.ledPinWiFi != GPIO_NUM_NC) || (config.ledPinMQTT != GPIO_NUM_NC) ||
+           (config.ledPinTCP != GPIO_NUM_NC) || (config.ledPinBLE != GPIO_NUM_NC) ||
+           (bleButtonTimeoutS > 0) || (ledsOffTimeoutS > 0);
+}
+
+void DashCommsESP::startUItask() {
+    if (uiTaskHandle == nullptr) {
+        xTaskCreatePinnedToCore(userInterfaceTask, "uiTask", 4096, nullptr, 1, &uiTaskHandle, 1);
+    }
+}
+
 void DashCommsESP::setBLEtimeout(uint16_t timeout) {
     bleButtonTimeoutS = timeout;
+    if ((timeout > 0) && initDone) { // Before init(), init() starts the task
+        startUItask();
+    }
     if (timeout > 0) {
         bleCountdown = timeout;
         if (bleCountdown < MIN_BLE_TIMEOUT) {
@@ -562,6 +582,9 @@ void DashCommsESP::setBLEtimeout(uint16_t timeout) {
 }
 
 void DashCommsESP::setLEDsTurnoff(uint16_t timeout) {
+    if ((timeout > 0) && initDone) { // Before init(), init() starts the task
+        startUItask();
+    }
     ledsEnabled = true;
     ledsOffTimeoutS = timeout;
     ledsOffCountdown = ledsOffTimeoutS * 2;
